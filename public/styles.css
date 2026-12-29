@@ -27,6 +27,12 @@ header h1 {
   font-size: 22px;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
 #user-info {
   display: flex;
   align-items: center;

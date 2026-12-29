@@ -1,4 +1,5 @@
 const API_BASE = '/api';
+const { t } = i18n;
 
 const state = {
   token: null,
@@ -35,7 +36,7 @@ const apiFetch = async (path, { method = 'GET', body, auth = true } = {}) => {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'ocurrio un error');
+  if (!res.ok) throw new Error(data.error || t('error.generic'));
   return data;
 };
 
@@ -134,7 +135,7 @@ el('register-form').addEventListener('submit', async (e) => {
     const email = el('register-email').value.trim();
     const password = el('register-password').value;
     await apiFetch('/auth/register', { method: 'POST', auth: false, body: { username, email, password } });
-    showMessage('auth-message', 'listo, ahora inicia sesion');
+    showMessage('auth-message', t('auth.registered'));
     el('tab-login').click();
   } catch (err) {
     showMessage('auth-message', err.message);
@@ -180,10 +181,10 @@ const renderGamesTable = (games) => {
       (g) => `
       <tr>
         <td>${g.id}</td>
-        <td>${g.name || '(sin nombre)'}</td>
-        <td>${g.status}</td>
+        <td>${g.name || t('lobby.unnamed')}</td>
+        <td>${t(`status.${g.status}`)}</td>
         <td>${g.playerCount}/${g.maxPlayers}</td>
-        <td><button data-game-id="${g.id}" class="enter-game-btn">entrar</button></td>
+        <td><button data-game-id="${g.id}" class="enter-game-btn">${t('lobby.enter')}</button></td>
       </tr>`
     )
     .join('');
@@ -272,14 +273,18 @@ const refreshGame = async () => {
 };
 
 const renderGame = (details, players, gameState, hand) => {
-  el('game-title').textContent = `Partida #${details.id} - ${details.name || 'sin nombre'}`;
-  el('game-status').textContent = `estado: ${gameState.status}`;
+  el('game-title').textContent = t('game.title', {
+    id: details.id,
+    name: details.name || t('game.unnamed'),
+  });
+  el('game-status').textContent = t('game.status', { status: t(`status.${gameState.status}`) });
 
   el('players-list').innerHTML = players
     .map((p) => {
       const cardCount = gameState.hands?.[p.username]?.length;
       const esActual = p.username === gameState.currentPlayer;
-      const cuenta = cardCount != null ? ` (${cardCount} cartas)` : '';
+      const cuentaKey = cardCount === 1 ? 'game.cardCountOne' : 'game.cardCount';
+      const cuenta = cardCount != null ? ` (${t(cuentaKey, { count: cardCount })})` : '';
       return `<li class="${esActual ? 'current-turn' : ''}">${p.username}${cuenta}</li>`;
     })
     .join('');
@@ -424,7 +429,27 @@ el('leave-btn').addEventListener('click', async () => {
   }
 });
 
+// --- idioma ---
+
+const isVisible = (id) => !el(id).classList.contains('hidden');
+
+el('lang-select').addEventListener('change', (e) => {
+  i18n.setLang(e.target.value);
+  i18n.saveLang();
+  i18n.applyTranslations();
+
+  // los mensajes ya mostrados quedarian en el idioma anterior
+  ['auth-message', 'lobby-message', 'game-message'].forEach((id) => showMessage(id, ''));
+
+  if (isVisible('lobby-section')) refreshGames();
+  if (isVisible('game-section')) refreshGame();
+});
+
 // --- arranque ---
+
+i18n.loadLang();
+el('lang-select').value = i18n.getLang();
+i18n.applyTranslations();
 
 if (loadSession()) {
   apiFetch('/auth/profile')
