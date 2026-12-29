@@ -1,6 +1,7 @@
 const gameService = require('../services/gameService');
 const { requireGameId, requirePlayCard, requireChallenge } = require('../validators/gameValidators');
-const { sendResult } = require('../utils/httpResponse');
+const { sendError, sendResult } = require('../utils/httpResponse');
+const { msg } = require('../i18n');
 
 const create = async (req, res) => {
   const resultado = await gameService.createGame(req.body, req.player);
@@ -25,7 +26,7 @@ const remove = async (req, res) => {
   const resultado = await gameService.deleteGame(req.params.id);
   resultado.match({
     ok: () => res.status(204).send(),
-    fail: ({ message, status }) => res.status(status).json({ error: message }),
+    fail: ({ message, status }) => sendError(res, message, status),
   });
 };
 
@@ -33,39 +34,39 @@ const remove = async (req, res) => {
 
 const join = async (req, res) => {
   const errorValidacion = requireGameId(req.body);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.joinGame(req.body.game_id, req.player);
-  sendResult(res, resultado.map(() => ({ message: 'te uniste al juego correctamente' })));
+  sendResult(res, resultado.map(() => ({ message: msg('game.joined') })));
 };
 
 const start = async (req, res) => {
   const errorValidacion = requireGameId(req.body);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.startGame(req.body.game_id, req.player);
-  sendResult(res, resultado.map(() => ({ message: 'el juego empezo' })));
+  sendResult(res, resultado.map(() => ({ message: msg('game.started') })));
 };
 
 const leave = async (req, res) => {
   const errorValidacion = requireGameId(req.body);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.leaveGame(req.body.game_id, req.player);
-  sendResult(res, resultado.map(() => ({ message: 'saliste del juego' })));
+  sendResult(res, resultado.map(() => ({ message: msg('game.left') })));
 };
 
 const end = async (req, res) => {
   const errorValidacion = requireGameId(req.body);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.endGame(req.body.game_id, req.player);
-  sendResult(res, resultado.map(() => ({ message: 'el juego termino' })));
+  sendResult(res, resultado.map(() => ({ message: msg('game.ended') })));
 };
 
 const getState = async (req, res) => {
   const errorValidacion = requireGameId(req.query);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.getGameState(req.query.game_id);
   sendResult(
@@ -83,7 +84,7 @@ const getState = async (req, res) => {
 
 const getPlayers = async (req, res) => {
   const errorValidacion = requireGameId(req.query);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.getOrderedPlayers(req.query.game_id);
   sendResult(
@@ -97,7 +98,7 @@ const getPlayers = async (req, res) => {
 
 const getCurrentPlayer = async (req, res) => {
   const errorValidacion = requireGameId(req.query);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.getCurrentPlayer(req.query.game_id);
   sendResult(
@@ -111,7 +112,7 @@ const getCurrentPlayer = async (req, res) => {
 
 const getTopCard = async (req, res) => {
   const errorValidacion = requireGameId(req.query);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.getTopCard(req.query.game_id);
   sendResult(res, resultado.map((carta) => ({ game_id: Number(req.query.game_id), top_card: carta })));
@@ -119,7 +120,7 @@ const getTopCard = async (req, res) => {
 
 const getScores = async (req, res) => {
   const errorValidacion = requireGameId(req.query);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.getCurrentScores(req.query.game_id);
   sendResult(res, resultado.map((scores) => ({ game_id: Number(req.query.game_id), scores })));
@@ -129,7 +130,7 @@ const getScores = async (req, res) => {
 
 const playCard = async (req, res) => {
   const errorValidacion = requirePlayCard(req.body);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.playCard(req.body.game_id, req.player, req.body.card_id, req.body.declared_color);
   sendResult(res, resultado);
@@ -137,7 +138,7 @@ const playCard = async (req, res) => {
 
 const drawCard = async (req, res) => {
   const errorValidacion = requireGameId(req.body);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.drawCard(req.body.game_id, req.player);
   sendResult(res, resultado);
@@ -145,7 +146,7 @@ const drawCard = async (req, res) => {
 
 const sayUno = async (req, res) => {
   const errorValidacion = requireGameId(req.body);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.sayUno(req.body.game_id, req.player);
   sendResult(res, resultado);
@@ -153,7 +154,7 @@ const sayUno = async (req, res) => {
 
 const challenge = async (req, res) => {
   const errorValidacion = requireChallenge(req.body);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.challengeUno(req.body.game_id, req.player, req.body.challenged_player_id);
   sendResult(res, resultado);
@@ -161,7 +162,7 @@ const challenge = async (req, res) => {
 
 const getHand = async (req, res) => {
   const errorValidacion = requireGameId(req.query);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.getHand(req.query.game_id, req.player);
   sendResult(res, resultado);
@@ -169,7 +170,7 @@ const getHand = async (req, res) => {
 
 const getHistory = async (req, res) => {
   const errorValidacion = requireGameId(req.query);
-  if (errorValidacion) return res.status(400).json({ error: errorValidacion });
+  if (errorValidacion) return sendError(res, errorValidacion);
 
   const resultado = await gameService.getHistory(req.query.game_id);
   sendResult(res, resultado.map((history) => ({ game_id: Number(req.query.game_id), history })));

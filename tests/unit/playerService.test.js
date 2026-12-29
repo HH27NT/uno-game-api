@@ -1,5 +1,6 @@
 // repo falso inyectado, no toca sqlite
 const { PlayerService } = require('../../src/services/playerService');
+const { msg } = require('../../src/i18n');
 
 const fakeRepo = () => ({
   create: jest.fn(),
@@ -17,7 +18,7 @@ describe('PlayerService', () => {
     const resultado = await new PlayerService(repo).getPlayerById(999);
 
     expect(resultado.success).toBe(false);
-    expect(resultado.error).toEqual({ message: 'jugador no encontrado', status: 404 });
+    expect(resultado.error).toEqual({ message: msg('player.notFound'), status: 404 });
   });
 
   test('getPlayerById regresa Result.ok con el jugador si si existe', async () => {

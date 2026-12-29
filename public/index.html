@@ -8,48 +8,60 @@
 <body>
   <header>
     <h1>UNO</h1>
-    <div id="user-info" class="hidden">
-      <span id="username-label"></span>
-      <button id="logout-btn">salir</button>
+    <div class="header-right">
+      <select id="lang-select" aria-label="Idioma" data-i18n-aria-label="header.language">
+        <option value="es" lang="es">Espa&ntilde;ol</option>
+        <option value="en" lang="en">English</option>
+      </select>
+      <div id="user-info" class="hidden">
+        <span id="username-label"></span>
+        <button id="logout-btn" data-i18n="header.logout">salir</button>
+      </div>
     </div>
   </header>
 
   <main>
     <section id="auth-section">
       <div class="tabs">
-        <button id="tab-login" class="tab active" type="button">Iniciar sesion</button>
-        <button id="tab-register" class="tab" type="button">Registrarse</button>
+        <button id="tab-login" class="tab active" type="button" data-i18n="auth.loginTab">Iniciar sesion</button>
+        <button id="tab-register" class="tab" type="button" data-i18n="auth.registerTab">Registrarse</button>
       </div>
 
       <form id="login-form">
-        <input type="text" id="login-username" placeholder="usuario" required />
-        <input type="password" id="login-password" placeholder="password" required />
-        <button type="submit">Entrar</button>
+        <input type="text" id="login-username" placeholder="usuario" data-i18n-placeholder="auth.username" required />
+        <input type="password" id="login-password" placeholder="password" data-i18n-placeholder="auth.password" required />
+        <button type="submit" data-i18n="auth.loginSubmit">Entrar</button>
       </form>
 
       <form id="register-form" class="hidden">
-        <input type="text" id="register-username" placeholder="usuario" required />
-        <input type="email" id="register-email" placeholder="email" required />
-        <input type="password" id="register-password" placeholder="password (minimo 6)" required />
-        <button type="submit">Registrarme</button>
+        <input type="text" id="register-username" placeholder="usuario" data-i18n-placeholder="auth.username" required />
+        <input type="email" id="register-email" placeholder="email" data-i18n-placeholder="auth.email" required />
+        <input type="password" id="register-password" placeholder="password (minimo 6)" data-i18n-placeholder="auth.passwordMin" required />
+        <button type="submit" data-i18n="auth.registerSubmit">Registrarme</button>
       </form>
 
       <p id="auth-message" class="message"></p>
     </section>
 
     <section id="lobby-section" class="hidden">
-      <h2>Lobby</h2>
+      <h2 data-i18n="lobby.title">Lobby</h2>
       <form id="create-game-form">
-        <input type="text" id="game-name" placeholder="nombre de la partida" />
-        <input type="number" id="game-max-players" min="2" max="10" value="4" title="max jugadores" />
-        <button type="submit">Crear partida</button>
+        <input type="text" id="game-name" placeholder="nombre de la partida" data-i18n-placeholder="lobby.gameName" />
+        <input type="number" id="game-max-players" min="2" max="10" value="4" title="max jugadores" data-i18n-title="lobby.maxPlayers" />
+        <button type="submit" data-i18n="lobby.create">Crear partida</button>
       </form>
 
-      <button id="refresh-games-btn" type="button">Refrescar lista</button>
+      <button id="refresh-games-btn" type="button" data-i18n="lobby.refresh">Refrescar lista</button>
 
       <table id="games-table">
         <thead>
-          <tr><th>ID</th><th>Nombre</th><th>Estado</th><th>Jugadores</th><th></th></tr>
+          <tr>
+            <th data-i18n="lobby.colId">ID</th>
+            <th data-i18n="lobby.colName">Nombre</th>
+            <th data-i18n="lobby.colStatus">Estado</th>
+            <th data-i18n="lobby.colPlayers">Jugadores</th>
+            <th></th>
+          </tr>
         </thead>
         <tbody id="games-tbody"></tbody>
       </table>
@@ -59,36 +71,36 @@
 
     <section id="game-section" class="hidden">
       <div class="game-top">
-        <button id="back-to-lobby-btn" type="button">&larr; volver al lobby</button>
+        <button id="back-to-lobby-btn" type="button" data-i18n="game.back">&larr; volver al lobby</button>
         <h2 id="game-title"></h2>
         <span id="game-status"></span>
       </div>
 
       <div class="board">
         <div class="panel players-panel">
-          <h3>Jugadores</h3>
+          <h3 data-i18n="game.players">Jugadores</h3>
           <ul id="players-list"></ul>
           <div class="actions">
-            <button id="start-btn" class="hidden" type="button">Iniciar partida</button>
-            <button id="end-btn" class="hidden" type="button">Terminar partida</button>
-            <button id="leave-btn" type="button">Salir de la partida</button>
+            <button id="start-btn" class="hidden" type="button" data-i18n="game.start">Iniciar partida</button>
+            <button id="end-btn" class="hidden" type="button" data-i18n="game.end">Terminar partida</button>
+            <button id="leave-btn" type="button" data-i18n="game.leave">Salir de la partida</button>
           </div>
         </div>
 
         <div class="panel center-panel">
           <div class="pile">
             <div class="pile-slot">
-              <p>Mazo</p>
+              <p data-i18n="game.deck">Mazo</p>
               <div class="card back">UNO</div>
             </div>
             <div class="pile-slot">
-              <p>Descarte</p>
+              <p data-i18n="game.discard">Descarte</p>
               <div id="top-card" class="card"></div>
             </div>
           </div>
 
           <div id="color-picker" class="hidden">
-            <p>Elegi un color para el comodin:</p>
+            <p data-i18n="game.pickColor">Elegi un color para el comodin:</p>
             <button data-color="red" class="color-btn red" type="button"></button>
             <button data-color="yellow" class="color-btn yellow" type="button"></button>
             <button data-color="green" class="color-btn green" type="button"></button>
@@ -96,31 +108,32 @@
           </div>
 
           <div class="actions">
-            <button id="draw-btn" type="button">Robar carta</button>
-            <button id="uno-btn" type="button">Decir UNO</button>
+            <button id="draw-btn" type="button" data-i18n="game.draw">Robar carta</button>
+            <button id="uno-btn" type="button" data-i18n="game.sayUno">Decir UNO</button>
           </div>
           <div class="actions">
             <select id="challenge-select"></select>
-            <button id="challenge-btn" type="button">Desafiar (no dijo UNO)</button>
+            <button id="challenge-btn" type="button" data-i18n="game.challenge">Desafiar (no dijo UNO)</button>
           </div>
 
           <p id="game-message" class="message"></p>
         </div>
 
         <div class="panel log-panel">
-          <h3>Historial</h3>
+          <h3 data-i18n="game.history">Historial</h3>
           <ul id="history-list"></ul>
         </div>
       </div>
 
       <div class="panel hand-panel">
-        <h3>Tu mano</h3>
+        <h3 data-i18n="game.hand">Tu mano</h3>
         <div id="hand-cards"></div>
       </div>
     </section>
   </main>
 
   <script src="/socket.io/socket.io.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

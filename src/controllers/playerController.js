@@ -1,5 +1,5 @@
 const playerService = require('../services/playerService');
-const { sendResult } = require('../utils/httpResponse');
+const { sendError, sendResult } = require('../utils/httpResponse');
 
 const create = async (req, res) => {
   const resultado = await playerService.createPlayer(req.body);
@@ -24,7 +24,7 @@ const remove = async (req, res) => {
   const resultado = await playerService.deletePlayer(req.params.id);
   resultado.match({
     ok: () => res.status(204).send(),
-    fail: ({ message, status }) => res.status(status).json({ error: message }),
+    fail: ({ message, status }) => sendError(res, message, status),
   });
 };
 

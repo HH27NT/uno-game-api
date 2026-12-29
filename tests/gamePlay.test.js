@@ -143,7 +143,7 @@ describe('flujo completo de jugadas', () => {
       .send({ game_id: gameId, challenged_player_id: ids[jugadorA.username] });
 
     expect(desafio.status).toBe(400);
-    expect(desafio.body.error).toMatch(/said UNO on time/);
+    expect(desafio.body.error).toMatch(/dijo UNO a tiempo/);
   });
 
   test('el desafio funciona si el jugador olvido decir UNO: roba 2 cartas', async () => {
@@ -161,7 +161,7 @@ describe('flujo completo de jugadas', () => {
       .send({ game_id: gameId, challenged_player_id: ids[jugadorA.username] });
 
     expect(desafio.status).toBe(200);
-    expect(desafio.body.message).toMatch(/forgot to say UNO/);
+    expect(desafio.body.message).toMatch(/se olvido de decir UNO/);
 
     const mano = await request(app).get(`/api/games/hand?game_id=${gameId}`).set('Authorization', tokens[jugadorA.username]);
     expect(mano.body.hand).toHaveLength(3); // 1 que le quedaba + 2 robadas
@@ -188,7 +188,7 @@ describe('flujo completo de jugadas', () => {
       .send({ game_id: gameId, card_id: cartaFinal.id, declared_color: 'red' });
 
     expect(res.status).toBe(200);
-    expect(res.body.message).toBe(`${actual} has won the game!`);
+    expect(res.body.message).toBe(`${actual} gano la partida!`);
     expect(res.body.scores).toBeDefined();
 
     const estadoFinal = await request(app).get(`/api/games/state?game_id=${gameId}`);

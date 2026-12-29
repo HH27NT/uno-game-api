@@ -1,5 +1,6 @@
 const CardRepository = require('../repositories/CardRepository');
 const Result = require('../utils/result');
+const { msg } = require('../i18n');
 const { generateDeck, shuffleDeck, dealCards, reshuffleDiscardIntoDeck } = require('../utils/deckUtils');
 
 class CardService {
@@ -15,7 +16,7 @@ class CardService {
 
   async getCardById(id) {
     const card = await this.cardRepository.findById(id);
-    if (!card) return Result.fail('carta no encontrada', 404);
+    if (!card) return Result.fail(msg('card.notFound'), 404);
     return Result.ok(card);
   }
 
@@ -25,13 +26,13 @@ class CardService {
 
   async updateCard(id, data) {
     const card = await this.cardRepository.update(id, data);
-    if (!card) return Result.fail('carta no encontrada', 404);
+    if (!card) return Result.fail(msg('card.notFound'), 404);
     return Result.ok(card);
   }
 
   async deleteCard(id) {
     const deleted = await this.cardRepository.delete(id);
-    if (!deleted) return Result.fail('carta no encontrada', 404);
+    if (!deleted) return Result.fail(msg('card.notFound'), 404);
     return Result.ok(true);
   }
 

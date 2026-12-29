@@ -1,14 +1,15 @@
+const { msg } = require('../../src/i18n');
 const { validateRegister, validateLogin } = require('../../src/validators/authValidators');
 const { requireGameId } = require('../../src/validators/gameValidators');
 
 describe('authValidators', () => {
   test('validateRegister pide los 3 campos', () => {
-    expect(validateRegister({})).toBe('faltan datos obligatorios');
+    expect(validateRegister({})).toEqual(msg('auth.missingRegisterFields'));
   });
 
   test('validateRegister pide password de minimo 6', () => {
-    expect(validateRegister({ username: 'a', email: 'a@a.com', password: '123' })).toBe(
-      'el password debe tener minimo 6 caracteres'
+    expect(validateRegister({ username: 'a', email: 'a@a.com', password: '123' })).toEqual(
+      msg('auth.passwordTooShort')
     );
   });
 
@@ -17,7 +18,7 @@ describe('authValidators', () => {
   });
 
   test('validateLogin pide username y password', () => {
-    expect(validateLogin({})).toBe('faltan username o password');
+    expect(validateLogin({})).toEqual(msg('auth.missingLoginFields'));
   });
 
   test('validateLogin no regresa error si todo esta bien', () => {
@@ -27,7 +28,7 @@ describe('authValidators', () => {
 
 describe('gameValidators', () => {
   test('requireGameId pide game_id', () => {
-    expect(requireGameId({})).toBe('falta game_id');
+    expect(requireGameId({})).toEqual(msg('validation.missingField', { field: 'game_id' }));
   });
 
   test('requireGameId no regresa error si viene game_id', () => {

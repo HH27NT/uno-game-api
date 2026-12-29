@@ -1,5 +1,5 @@
 const cardService = require('../services/cardService');
-const { sendResult } = require('../utils/httpResponse');
+const { sendError, sendResult } = require('../utils/httpResponse');
 
 const getOne = async (req, res) => {
   const resultado = await cardService.getCardById(req.params.id);
@@ -19,7 +19,7 @@ const remove = async (req, res) => {
   const resultado = await cardService.deleteCard(req.params.id);
   resultado.match({
     ok: () => res.status(204).send(),
-    fail: ({ message, status }) => res.status(status).json({ error: message }),
+    fail: ({ message, status }) => sendError(res, message, status),
   });
 };
 
