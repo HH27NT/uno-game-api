@@ -1,5 +1,6 @@
 const PlayerRepository = require('../repositories/PlayerRepository');
 const Result = require('../utils/result');
+const { msg } = require('../i18n');
 
 // dip: el repo entra inyectado, no se hace require directo a sequelize aqui
 class PlayerService {
@@ -18,7 +19,7 @@ class PlayerService {
 
   async getPlayerById(id) {
     const player = await this.playerRepository.findById(id);
-    if (!player) return Result.fail('jugador no encontrado', 404);
+    if (!player) return Result.fail(msg('player.notFound'), 404);
     return Result.ok(player);
   }
 
@@ -28,13 +29,13 @@ class PlayerService {
 
   async updatePlayer(id, data) {
     const player = await this.playerRepository.update(id, data);
-    if (!player) return Result.fail('jugador no encontrado', 404);
+    if (!player) return Result.fail(msg('player.notFound'), 404);
     return Result.ok(player);
   }
 
   async deletePlayer(id) {
     const deleted = await this.playerRepository.delete(id);
-    if (!deleted) return Result.fail('jugador no encontrado', 404);
+    if (!deleted) return Result.fail(msg('player.notFound'), 404);
     return Result.ok(true);
   }
 }

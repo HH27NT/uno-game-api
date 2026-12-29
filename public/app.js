@@ -27,7 +27,7 @@ const showMessage = (elementId, text) => {
 };
 
 const apiFetch = async (path, { method = 'GET', body, auth = true } = {}) => {
-  const headers = { 'Content-Type': 'application/json' };
+  const headers = { 'Content-Type': 'application/json', 'Accept-Language': i18n.getLang() };
   if (auth && state.token) headers['authorization'] = state.token;
 
   const res = await fetch(API_BASE + path, {

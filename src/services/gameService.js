@@ -3,6 +3,7 @@ const CardRepository = require('../repositories/CardRepository');
 const MoveRepository = require('../repositories/MoveRepository');
 const GamePlayerRepository = require('../repositories/GamePlayerRepository');
 const Result = require('../utils/result');
+const { msg } = require('../i18n');
 const cardService = require('./cardService');
 const scoreService = require('./scoreService');
 const gameEvents = require('../events/gameEvents');
@@ -40,7 +41,7 @@ class GameService {
 
   async getGameById(id) {
     const game = await this.gameRepository.findByIdWithCards(id);
-    if (!game) return Result.fail('juego no encontrado', 404);
+    if (!game) return Result.fail(msg('game.notFound'), 404);
     return Result.ok(game);
   }
 
@@ -50,13 +51,13 @@ class GameService {
 
   async updateGame(id, data) {
     const game = await this.gameRepository.update(id, data);
-    if (!game) return Result.fail('juego no encontrado', 404);
+    if (!game) return Result.fail(msg('game.notFound'), 404);
     return Result.ok(game);
   }
 
   async deleteGame(id) {
     const deleted = await this.gameRepository.delete(id);
-    if (!deleted) return Result.fail('juego no encontrado', 404);
+    if (!deleted) return Result.fail(msg('game.notFound'), 404);
     return Result.ok(true);
   }
 
@@ -64,14 +65,14 @@ class GameService {
 
   async joinGame(gameId, player) {
     const game = await this.gameRepository.findById(gameId);
-    if (!game) return Result.fail('el juego no existe', 400);
-    if (game.status !== 'waiting') return Result.fail('el juego ya empezo, no se puede unir', 400);
+    if (!game) return Result.fail(msg('game.doesNotExist'), 400);
+    if (game.status !== 'waiting') return Result.fail(msg('game.alreadyStartedCannotJoin'), 400);
 
     const yaEsta = await game.hasPlayer(player);
-    if (yaEsta) return Result.fail('el jugador ya esta en este juego', 400);
+    if (yaEsta) return Result.fail(msg('game.alreadyJoined'), 400);
 
     const totalJugadores = await game.countPlayers();
-    if (totalJugadores >= game.maxPlayers) return Result.fail('el juego ya esta lleno', 400);
+    if (totalJugadores >= game.maxPlayers) return Result.fail(msg('game.full'), 400);
 
     await game.addPlayer(player);
     this.emitUpdate(gameId, 'player-joined', { player: player.username });
@@ -80,12 +81,12 @@ class GameService {
 
   async startGame(gameId, solicitante) {
     const game = await this.gameRepository.findById(gameId);
-    if (!game) return Result.fail('el juego no existe', 400);
-    if (game.creatorId !== solicitante.id) return Result.fail('solo el creador puede iniciar el juego', 400);
-    if (game.status !== 'waiting') return Result.fail('el juego ya fue iniciado', 400);
+    if (!game) return Result.fail(msg('game.doesNotExist'), 400);
+    if (game.creatorId !== solicitante.id) return Result.fail(msg('game.onlyCreatorCanStart'), 400);
+    if (game.status !== 'waiting') return Result.fail(msg('game.alreadyStarted'), 400);
 
     const jugadores = await game.getPlayers();
-    if (jugadores.length < 2) return Result.fail('se necesitan al menos 2 jugadores para iniciar', 400);
+    if (jugadores.length < 2) return Result.fail(msg('game.notEnoughPlayers'), 400);
 
     await cardService.dealHandsForGame(
       game.id,
@@ -97,10 +98,10 @@ class GameService {
 
   async leaveGame(gameId, player) {
     const game = await this.gameRepository.findById(gameId);
-    if (!game) return Result.fail('el juego no existe', 400);
+    if (!game) return Result.fail(msg('game.doesNotExist'), 400);
 
     const estaAdentro = await game.hasPlayer(player);
-    if (!estaAdentro) return Result.fail('el jugador no pertenece a este juego', 400);
+    if (!estaAdentro) return Result.fail(msg('game.playerNotInGame'), 400);
 
     await game.removePlayer(player);
     return Result.ok(game);
@@ -108,9 +109,9 @@ class GameService {
 
   async endGame(gameId, solicitante) {
     const game = await this.gameRepository.findById(gameId);
-    if (!game) return Result.fail('el juego no existe', 400);
-    if (game.creatorId !== solicitante.id) return Result.fail('solo el creador puede finalizar el juego', 400);
-    if (game.status === 'finished') return Result.fail('el juego ya habia terminado', 400);
+    if (!game) return Result.fail(msg('game.doesNotExist'), 400);
+    if (game.creatorId !== solicitante.id) return Result.fail(msg('game.onlyCreatorCanEnd'), 400);
+    if (game.status === 'finished') return Result.fail(msg('game.alreadyFinished'), 400);
 
     await game.update({ status: 'finished' });
     return Result.ok(game);
@@ -118,7 +119,7 @@ class GameService {
 
   async getOrderedPlayers(gameId) {
     const game = await this.gameRepository.findById(gameId);
-    if (!game) return Result.fail('juego no encontrado', 404);
+    if (!game) return Result.fail(msg('game.notFound'), 404);
 
     const jugadores = await game.getPlayers();
     return Result.ok([...jugadores].sort((a, b) => a.id - b.id));
@@ -126,7 +127,7 @@ class GameService {
 
   async getGameState(gameId) {
     const game = await this.gameRepository.findById(gameId);
-    if (!game) return Result.fail('juego no encontrado', 404);
+    if (!game) return Result.fail(msg('game.notFound'), 404);
 
     const jugadores = await this.getOrderedPlayers(gameId);
     const actual = await this.getCurrentPlayer(gameId);
@@ -156,11 +157,11 @@ class GameService {
 
   async getCurrentPlayer(gameId) {
     const game = await this.gameRepository.findById(gameId);
-    if (!game) return Result.fail('juego no encontrado o sin jugadores', 404);
+    if (!game) return Result.fail(msg('game.notFoundOrEmpty'), 404);
 
     const ordenados = await this.getOrderedPlayers(gameId);
     if (!ordenados.success || ordenados.value.length === 0) {
-      return Result.fail('juego no encontrado o sin jugadores', 404);
+      return Result.fail(msg('game.notFoundOrEmpty'), 404);
     }
 
     const jugadores = ordenados.value;
@@ -169,13 +170,13 @@ class GameService {
 
   async getTopCard(gameId) {
     const carta = await this.cardRepository.findTopDiscard(gameId);
-    if (!carta) return Result.fail('todavia no hay carta en el descarte', 404);
+    if (!carta) return Result.fail(msg('game.noDiscardYet'), 404);
     return Result.ok(carta);
   }
 
   async getCurrentScores(gameId) {
     const ordenados = await this.getOrderedPlayers(gameId);
-    if (!ordenados.success) return Result.fail('juego no encontrado', 404);
+    if (!ordenados.success) return Result.fail(msg('game.notFound'), 404);
 
     const puntuaciones = await Promise.all(
       ordenados.value.map(async (jugador) => {
@@ -188,7 +189,7 @@ class GameService {
 
   async getHand(gameId, player) {
     const game = await this.gameRepository.findById(gameId);
-    if (!game) return Result.fail('el juego no existe', 404);
+    if (!game) return Result.fail(msg('game.doesNotExist'), 404);
 
     const mano = await cardService.getHand(gameId, player.id);
     return Result.ok({ player: player.username, hand: mano });
@@ -196,7 +197,7 @@ class GameService {
 
   async getHistory(gameId) {
     const game = await this.gameRepository.findById(gameId);
-    if (!game) return Result.fail('el juego no existe', 404);
+    if (!game) return Result.fail(msg('game.doesNotExist'), 404);
 
     const movimientos = await this.moveRepository.findByGame(gameId);
     return Result.ok(
@@ -214,27 +215,27 @@ class GameService {
 
   async _playCard(gameId, player, cardId, declaredColor) {
     const game = await this.gameRepository.findById(gameId);
-    if (!game) return Result.fail('el juego no existe', 400);
-    if (game.status !== 'in_progress') return Result.fail('el juego no esta en curso', 400);
+    if (!game) return Result.fail(msg('game.doesNotExist'), 400);
+    if (game.status !== 'in_progress') return Result.fail(msg('game.notInProgress'), 400);
 
     const actual = await this.getCurrentPlayer(gameId);
-    if (!actual.success || actual.value.id !== player.id) return Result.fail('no es tu turno', 400);
+    if (!actual.success || actual.value.id !== player.id) return Result.fail(msg('game.notYourTurn'), 400);
 
     const carta = await this.cardRepository.findById(cardId);
     if (!carta || carta.ownerId !== player.id || carta.location !== 'hand') {
-      return Result.fail('esa carta no esta en tu mano', 400);
+      return Result.fail(msg('game.cardNotInHand'), 400);
     }
 
     const topCard = await this.cardRepository.findTopDiscard(gameId);
     if (!cardMatchesTop(carta, topCard)) {
-      return Result.fail('la carta no coincide con el color, numero o simbolo de la carta superior', 400);
+      return Result.fail(msg('game.cardDoesNotMatch'), 400);
     }
 
     // un comodin no tiene color propio: el jugador elige uno, y ese pasa a ser el color
     // de la carta superior del descarte para que el siguiente pueda hacer match por color
     const esComodin = carta.type === 'wild' || carta.type === 'wild4';
     if (esComodin && !['red', 'yellow', 'green', 'blue'].includes(declaredColor)) {
-      return Result.fail('hay que elegir un color (red/yellow/green/blue) al jugar un comodin', 400);
+      return Result.fail(msg('game.colorRequired'), 400);
     }
     const colorEnDescarte = esComodin ? declaredColor : carta.color;
 
@@ -259,7 +260,7 @@ class GameService {
     this.emitUpdate(gameId, 'card-played', { player: player.username, card: carta });
 
     return Result.ok({
-      message: `${player.username} jugo la carta. Turno terminado.`,
+      message: msg('game.cardPlayed', { player: player.username }),
       nextPlayer: jugadores.value[index].username,
     });
   }
@@ -289,7 +290,7 @@ class GameService {
     const scoresPorUsername = Object.fromEntries(jugadores.value.map((j) => [j.username, puntos[j.id] || 0]));
     this.emitUpdate(game.id, 'game-over', { winner: winner.username, scores: scoresPorUsername });
 
-    return Result.ok({ message: `${winner.username} has won the game!`, scores: scoresPorUsername });
+    return Result.ok({ message: msg('game.won', { player: winner.username }), scores: scoresPorUsername });
   }
 
   drawCard(gameId, player) {
@@ -298,20 +299,20 @@ class GameService {
 
   async _drawCard(gameId, player) {
     const game = await this.gameRepository.findById(gameId);
-    if (!game) return Result.fail('el juego no existe', 400);
-    if (game.status !== 'in_progress') return Result.fail('el juego no esta en curso', 400);
+    if (!game) return Result.fail(msg('game.doesNotExist'), 400);
+    if (game.status !== 'in_progress') return Result.fail(msg('game.notInProgress'), 400);
 
     const actual = await this.getCurrentPlayer(gameId);
-    if (!actual.success || actual.value.id !== player.id) return Result.fail('no es tu turno', 400);
+    if (!actual.success || actual.value.id !== player.id) return Result.fail(msg('game.notYourTurn'), 400);
 
     const mano = await cardService.getHand(gameId, player.id);
     const topCard = await this.cardRepository.findTopDiscard(gameId);
     if (hasPlayableCard(mano, topCard)) {
-      return Result.fail('tenes una carta jugable, no podes robar', 400);
+      return Result.fail(msg('game.hasPlayableCard'), 400);
     }
 
     const [cartaRobada] = await cardService.drawCardsForPlayer(gameId, player.id, 1);
-    if (!cartaRobada) return Result.fail('no quedan cartas para robar', 400);
+    if (!cartaRobada) return Result.fail(msg('game.noCardsLeft'), 400);
 
     await this.recordMove(gameId, player.id, 'robo una carta del mazo');
 
@@ -326,18 +327,18 @@ class GameService {
 
     this.emitUpdate(gameId, 'card-drawn', { player: player.username });
 
-    return Result.ok({ message: `${player.username} drew a card from the deck. Turn ended.`, cardDrawn: cartaRobada });
+    return Result.ok({ message: msg('game.cardDrawn', { player: player.username }), cardDrawn: cartaRobada });
   }
 
   async sayUno(gameId, player) {
     const mano = await cardService.getHand(gameId, player.id);
-    if (mano.length !== 1) return Result.fail('solo podes decir UNO cuando te queda exactamente una carta', 400);
+    if (mano.length !== 1) return Result.fail(msg('game.unoNeedsOneCard'), 400);
 
     await this.gamePlayerRepository.setSaidUno(gameId, player.id, true);
     await this.recordMove(gameId, player.id, 'dijo UNO');
     this.emitUpdate(gameId, 'uno-called', { player: player.username });
 
-    return Result.ok({ message: `${player.username} said UNO successfully.` });
+    return Result.ok({ message: msg('game.unoSaid', { player: player.username }) });
   }
 
   challengeUno(gameId, challenger, challengedPlayerId) {
@@ -346,17 +347,17 @@ class GameService {
 
   async _challengeUno(gameId, challenger, challengedPlayerId) {
     const game = await this.gameRepository.findById(gameId);
-    if (!game) return Result.fail('el juego no existe', 400);
+    if (!game) return Result.fail(msg('game.doesNotExist'), 400);
 
     const jugadores = await this.getOrderedPlayers(gameId);
     const desafiado = jugadores.value.find((j) => j.id === Number(challengedPlayerId));
-    if (!desafiado) return Result.fail('ese jugador no esta en la partida', 400);
+    if (!desafiado) return Result.fail(msg('game.challengedNotInGame'), 400);
 
     const fila = await this.gamePlayerRepository.findByGameAndPlayer(gameId, desafiado.id);
     const mano = await cardService.getHand(gameId, desafiado.id);
 
     if (mano.length !== 1 || (fila && fila.saidUno)) {
-      return Result.fail(`Challenge failed. ${desafiado.username} said UNO on time.`, 400);
+      return Result.fail(msg('game.challengeFailed', { player: desafiado.username }), 400);
     }
 
     await cardService.drawCardsForPlayer(gameId, desafiado.id, 2);
@@ -368,7 +369,7 @@ class GameService {
     this.emitUpdate(gameId, 'uno-challenged', { challenger: challenger.username, challenged: desafiado.username });
 
     return Result.ok({
-      message: `Challenge successful. ${desafiado.username} forgot to say UNO and draws 2 cards.`,
+      message: msg('game.challengeSucceeded', { player: desafiado.username }),
       nextPlayer: actual.success ? actual.value.username : null,
     });
   }

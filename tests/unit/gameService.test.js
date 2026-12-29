@@ -4,6 +4,7 @@ jest.mock('../../src/services/scoreService');
 const cardService = require('../../src/services/cardService');
 const scoreService = require('../../src/services/scoreService');
 const { GameService } = require('../../src/services/gameService');
+const { msg } = require('../../src/i18n');
 
 const jugadoresBase = [
   { id: 1, username: 'creador' },
@@ -40,7 +41,7 @@ describe('GameService', () => {
     const resultado = await new GameService({}, cardRepo).getTopCard(1);
 
     expect(resultado.success).toBe(false);
-    expect(resultado.error.message).toBe('todavia no hay carta en el descarte');
+    expect(resultado.error.message).toEqual(msg('game.noDiscardYet'));
   });
 
   test('joinGame falla con 400 si el juego no existe', async () => {
@@ -64,7 +65,7 @@ describe('GameService', () => {
     const resultado = await new GameService(gameRepo, {}).joinGame(1, { id: 5 });
 
     expect(resultado.success).toBe(false);
-    expect(resultado.error.message).toBe('el juego ya esta lleno');
+    expect(resultado.error.message).toEqual(msg('game.full'));
   });
 });
 
@@ -76,7 +77,7 @@ describe('GameService.playCard', () => {
     const resultado = await service.playCard(1, jugadoresBase[0], 99);
 
     expect(resultado.success).toBe(false);
-    expect(resultado.error.message).toBe('el juego no esta en curso');
+    expect(resultado.error.message).toEqual(msg('game.notInProgress'));
   });
 
   test('falla si no es el turno del jugador', async () => {
@@ -86,7 +87,7 @@ describe('GameService.playCard', () => {
     const resultado = await service.playCard(1, jugadoresBase[1], 99);
 
     expect(resultado.success).toBe(false);
-    expect(resultado.error.message).toBe('no es tu turno');
+    expect(resultado.error.message).toEqual(msg('game.notYourTurn'));
   });
 
   test('falla si la carta no esta en la mano del jugador', async () => {
@@ -97,7 +98,7 @@ describe('GameService.playCard', () => {
     const resultado = await service.playCard(1, jugadoresBase[0], 99);
 
     expect(resultado.success).toBe(false);
-    expect(resultado.error.message).toBe('esa carta no esta en tu mano');
+    expect(resultado.error.message).toEqual(msg('game.cardNotInHand'));
   });
 
   test('falla si la carta no hace match con la de arriba del descarte', async () => {
@@ -112,7 +113,7 @@ describe('GameService.playCard', () => {
     const resultado = await service.playCard(1, jugadoresBase[0], 99);
 
     expect(resultado.success).toBe(false);
-    expect(resultado.error.message).toMatch(/no coincide/);
+    expect(resultado.error.message).toEqual(msg('game.cardDoesNotMatch'));
   });
 
   test('exitoso: mueve la carta a descarte y pasa el turno al siguiente jugador', async () => {
@@ -150,7 +151,7 @@ describe('GameService.playCard', () => {
     const resultado = await service.playCard(1, jugadoresBase[0], 99); // sin declared_color
 
     expect(resultado.success).toBe(false);
-    expect(resultado.error.message).toMatch(/elegir un color/);
+    expect(resultado.error.message).toEqual(msg('game.colorRequired'));
   });
 
   test('un comodin jugado con color declarado deja ese color en el descarte', async () => {
@@ -195,7 +196,7 @@ describe('GameService.playCard', () => {
     const resultado = await service.playCard(1, jugadoresBase[0], 99);
 
     expect(resultado.success).toBe(true);
-    expect(resultado.value.message).toBe('creador has won the game!');
+    expect(resultado.value.message).toEqual(msg('game.won', { player: 'creador' }));
     expect(resultado.value.scores).toEqual({ creador: 4, invitado: 0 });
     expect(game.update).toHaveBeenCalledWith({ status: 'finished' });
     expect(scoreService.createScore).toHaveBeenCalledTimes(2);
@@ -213,7 +214,7 @@ describe('GameService.drawCard', () => {
     const resultado = await service.drawCard(1, jugadoresBase[0]);
 
     expect(resultado.success).toBe(false);
-    expect(resultado.error.message).toMatch(/carta jugable/);
+    expect(resultado.error.message).toEqual(msg('game.hasPlayableCard'));
   });
 
   test('exitoso: roba una carta y pasa el turno', async () => {
@@ -265,7 +266,7 @@ describe('GameService.challengeUno', () => {
     const resultado = await service.challengeUno(1, jugadoresBase[1], 1);
 
     expect(resultado.success).toBe(false);
-    expect(resultado.error.message).toMatch(/said UNO on time/);
+    expect(resultado.error.message).toEqual(msg('game.challengeFailed', { player: 'creador' }));
   });
 
   test('exitoso: el desafiado roba 2 cartas y pierde el turno', async () => {

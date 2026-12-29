@@ -1,5 +1,6 @@
 const PlayerRepository = require('../repositories/PlayerRepository');
 const Result = require('../utils/result');
+const { msg } = require('../i18n');
 const { hashPassword, verifyPassword, generateToken } = require('../utils/authUtils');
 
 class AuthService {
@@ -9,7 +10,7 @@ class AuthService {
 
   async register(data) {
     const existente = await this.playerRepository.findByUsername(data.username);
-    if (existente) return Result.fail('ese username ya esta registrado', 409);
+    if (existente) return Result.fail(msg('auth.usernameTaken'), 409);
 
     try {
       const player = await this.playerRepository.create({
@@ -26,7 +27,7 @@ class AuthService {
   async login(username, password) {
     const player = await this.playerRepository.findByUsername(username);
     if (!player || !verifyPassword(password, player.password)) {
-      return Result.fail('usuario o password invalidos', 401);
+      return Result.fail(msg('auth.invalidCredentials'), 401);
     }
 
     const token = generateToken();

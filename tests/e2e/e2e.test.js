@@ -197,7 +197,7 @@ describe('E2E - gestion de sesion de juego', () => {
       });
 
       expect(desafio.status).toBe(400);
-      expect(desafio.body.error).toMatch(/said UNO on time/);
+      expect(desafio.body.error).toMatch(/dijo UNO a tiempo/);
     });
 
     test('el desafio funciona si el jugador olvido decir UNO: roba 2 cartas', async () => {
@@ -212,7 +212,7 @@ describe('E2E - gestion de sesion de juego', () => {
       });
 
       expect(desafio.status).toBe(200);
-      expect(desafio.body.message).toMatch(/forgot to say UNO/);
+      expect(desafio.body.message).toMatch(/se olvido de decir UNO/);
 
       const mano = await apiFetch(`/games/hand?game_id=${gameId}`, { token: jugadorB.token });
       expect(mano.body.hand).toHaveLength(3); // 1 que le quedaba + 2 robadas
@@ -235,7 +235,7 @@ describe('E2E - gestion de sesion de juego', () => {
       });
 
       expect(res.status).toBe(200);
-      expect(res.body.message).toBe(`${ganador.username} has won the game!`);
+      expect(res.body.message).toBe(`${ganador.username} gano la partida!`);
       expect(res.body.scores).toBeDefined();
 
       const estadoFinal = await apiFetch(`/games/state?game_id=${gameId}`);

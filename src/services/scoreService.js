@@ -2,6 +2,7 @@ const ScoreRepository = require('../repositories/ScoreRepository');
 const PlayerRepository = require('../repositories/PlayerRepository');
 const sequelize = require('../config/database');
 const Result = require('../utils/result');
+const { msg } = require('../i18n');
 
 class ScoreService {
   constructor(scoreRepository = new ScoreRepository(), playerRepository = new PlayerRepository(), db = sequelize) {
@@ -27,19 +28,19 @@ class ScoreService {
 
   async getScoreById(id) {
     const score = await this.scoreRepository.findById(id);
-    if (!score) return Result.fail('score no encontrado', 404);
+    if (!score) return Result.fail(msg('score.notFound'), 404);
     return Result.ok(score);
   }
 
   async updateScore(id, data) {
     const score = await this.scoreRepository.update(id, data);
-    if (!score) return Result.fail('score no encontrado', 404);
+    if (!score) return Result.fail(msg('score.notFound'), 404);
     return Result.ok(score);
   }
 
   async deleteScore(id) {
     const deleted = await this.scoreRepository.delete(id);
-    if (!deleted) return Result.fail('score no encontrado', 404);
+    if (!deleted) return Result.fail(msg('score.notFound'), 404);
     return Result.ok(true);
   }
 
